@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b35">
+<title>Elite Residence | Rent Portal</title>
+<style>
+:root{--green:#123b35;--mint:#e8f3ef;--gold:#d9b66f;--ink:#182522;--muted:#687873;--line:#e4ebe8;--bg:#f5f8f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:var(--green);color:white;padding:22px 18px 28px;border-radius:0 0 24px 24px}
+.brand{font-size:12px;letter-spacing:2px;color:#d9e9e4;font-weight:700}.headrow{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+h1{font-size:25px;margin:0}.sub{color:#d9e9e4;font-size:13px;margin-top:5px}
+main{max-width:760px;margin:-12px auto 40px;padding:0 14px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 5px 18px #173b3510}
+.tabs{display:flex;gap:8px;margin:14px 0}.tab,button{border:0;border-radius:11px;padding:11px 14px;font-weight:700;cursor:pointer}
+.tab{background:#eaf0ed;color:#35544b;flex:1}.tab.active,button.primary{background:var(--green);color:white}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:12px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #dce6e1;border-radius:10px;font:inherit;background:white}
+button{background:#edf3f0;color:var(--green)}button:disabled{opacity:.5}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.muted{color:var(--muted);font-size:13px}
+.amount{font-size:28px;font-weight:800;margin:5px 0}.gold{color:#98712b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--mint);border-radius:13px;padding:13px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:4px}
+.hidden{display:none!important}.pill{background:#fff2d8;color:#80601f;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.notice{background:#fff8e9;border:1px solid #f0dfb9;border-radius:12px;padding:12px;font-size:13px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:600px){main{padding:0 22px}.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">ELITE RESIDENCE</div><div class="headrow"><div><h1>Rent Portal</h1><div class="sub">Simple rent tracking for residents</div></div><span class="pill">5 DOORS</span></div></header>
+<main>
+<div class="tabs"><button class="tab active" id="tenantTab" onclick="showView('tenant')">Tenant</button><button class="tab" id="landlordTab" onclick="showView('landlord')">Landlord</button></div>
+
+<section id="tenantView">
+ <div class="panel">
+  <div class="row"><strong>Tenant access</strong><span class="muted">Choose your door</span></div>
+  <label for="tenantDoor">Your door</label><select id="tenantDoor" onchange="renderTenant()"></select>
+  <div class="grid" style="margin-top:15px">
+   <div class="stat"><small>Rent per semester</small><strong>KSh 10,000</strong></div>
+   <div class="stat"><small>Amount paid</small><strong id="tenantPaid">KSh 0</strong></div>
+   <div class="stat"><small>Balance due</small><strong id="tenantBalance">KSh 10,000</strong></div>
+  </div>
+ </div>
+ <div class="panel"><strong>Pay rent via M-Pesa</strong>
+  <p class="muted">Use Pochi la Biashara. Confirm the payment on your M-Pesa message, then submit the details below for the landlord to verify.</p>
+  <div class="notice"><b>Pay to:</b> 0759 930 450<br><b>Account:</b> Elite Residence rent<br><b>Amount:</b> Enter the amount you are paying.</div>
+  <label for="payAmount">Amount (KSh)</label><input id="payAmount" type="number" min="1" placeholder="e.g. 5000">
+  <label for="mpesaCode">M-Pesa transaction code</label><input id="mpesaCode" maxlength="16" placeholder="e.g. QAB12CDEF3">
+  <label for="payerPhone">Phone number used</label><input id="payerPhone" inputmode="tel" placeholder="07XXXXXXXX">
+  <button class="primary" style="width:100%;margin-top:14px" onclick="submitPayment()">Submit payment for verification</button>
+  <p id="tenantMsg" class="muted" aria-live="polite"></p>
+ </div>
+ <div class="panel"><strong>My payment history</strong><div id="tenantHistory" class="muted" style="margin-top:10px">No submitted payments yet.</div></div>
+</section>
+
+<section id="landlordView" class="hidden">
+ <div class="panel">
+  <div class="row"><strong>Landlord dashboard</strong><span class="pill">LOCAL DEMO</span></div>
+  <div class="grid" style="margin-top:14px">
+   <div class="stat"><small>Total expected</small><strong id="totalExpected">KSh 50,000</strong></div>
+   <div class="stat"><small>Verified payments</small><strong id="totalPaid">KSh 0</strong></div>
+   <div class="stat"><small>Outstanding</small><strong id="totalDue">KSh 50,000</strong></div>
+  </div>
+ </div>
+ <div class="panel"><strong>Door balances</strong><div id="doorBalances"></div></div>
+ <div class="panel"><strong>Payment requests</strong><div id="requests"></div></div>
+ <div class="panel"><strong>Record a cash / already-confirmed payment</strong>
+  <label for="adminDoor">Door</label><select id="adminDoor"></select>
+  <label for="adminAmount">Amount (KSh)</label><input id="adminAmount" type="number" min="1" placeholder="Amount">
+  <label for="adminNote">Note / receipt reference</label><input id="adminNote" placeholder="Optional note">
+  <button class="primary" style="width:100%;margin-top:14px" onclick="recordManual()">Record verified payment</button>
+  <p class="muted" id="adminMsg"></p>
+ </div>
+ <div class="notice">Demo security note: this prototype stores data only in this browser. It has no landlord password, shared online database, automatic M-Pesa confirmation, or real receipt delivery. Do not use it for live tenant payments until it is connected to a secure backend.</div>
+ <button onclick="exportData()">Export records (CSV)</button> <button onclick="resetDemo()">Reset demo data</button>
+</section>
+<footer>Elite Residence • Rent per semester: KSh 10,000</footer>
+</main>
+<script>
+const RENT=10000, PHONE='0759930450', KEY='eliteResidenceRentV1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"payments":[]}');
+const doors=['Door 1','Door 2','Door 3','Door 4','Door 5'];
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function fmt(n){return 'KSh '+Number(n||0).toLocaleString('en-KE')}
+function paidFor(d){return db.payments.filter(p=>p.door===d&&p.status==='Verified').reduce((s,p)=>s+p.amount,0)}
+function showView(v){document.getElementById('tenantView').classList.toggle('hidden',v!=='tenant');document.getElementById('landlordView').classList.toggle('hidden',v!=='landlord');document.getElementById('tenantTab').classList.toggle('active',v==='tenant');document.getElementById('landlordTab').classList.toggle('active',v==='landlord');renderAll()}
+function fillSelect(id){document.getElementById(id).innerHTML=doors.map(d=>`<option>${d}</option>`).join('')}
+function renderTenant(){let d=document.getElementById('tenantDoor').value,p=paidFor(d);document.getElementById('tenantPaid').textContent=fmt(p);document.getElementById('tenantBalance').textContent=fmt(Math.max(0,RENT-p));let ps=db.payments.filter(x=>x.door===d).slice().reverse();document.getElementById('tenantHistory').innerHTML=ps.length?'<table><tr><th>Date</th><th>Amount</th><th>Status</th></tr>'+ps.map(p=>`<tr><td>${new Date(p.date).toLocaleDateString()}</td><td>${fmt(p.amount)}</td><td>${p.status}</td></tr>`).join('')+'</table>':'No submitted payments yet.'}
+function submitPayment(){let d=document.getElementById('tenantDoor').value,a=Number(document.getElementById('payAmount').value),c=document.getElementById('mpesaCode').value.trim().toUpperCase(),ph=document.getElementById('payerPhone').value.trim();if(!a||a<1||!c||!ph){document.getElementById('tenantMsg').textContent='Please enter the amount, M-Pesa code and phone number.';return}if(db.payments.some(p=>p.code===c)){document.getElementById('tenantMsg').textContent='That transaction code has already been submitted.';return}db.payments.push({id:Date.now(),door:d,amount:a,code:c,phone:ph,status:'Pending',date:new Date().toISOString()});save();document.getElementById('tenantMsg').textContent='Submitted. The landlord must verify the payment before your balance changes.';document.getElementById('payAmount').value='';document.getElementById('mpesaCode').value='';document.getElementById('payerPhone').value='';renderAll()}
+function renderLandlord(){let total=db.payments.filter(p=>p.status==='Verified').reduce((s,p)=>s+p.amount,0);document.getElementById('totalExpected').textContent=fmt(RENT*5);document.getElementById('totalPaid').textContent=fmt(total);document.getElementById('totalDue').textContent=fmt(Math.max(0,RENT*5-total));document.getElementById('doorBalances').innerHTML='<table><tr><th>Door</th><th>Paid</th><th>Balance</th></tr>'+doors.map(d=>`<tr><td>${d}</td><td>${fmt(paidFor(d))}</td><td>${fmt(Math.max(0,RENT-paidFor(d)))}</td></tr>`).join('')+'</table>';let pending=db.payments.filter(p=>p.status==='Pending');document.getElementById('requests').innerHTML=pending.length?'<table><tr><th>Door / amount</th><th>Details</th><th>Action</th></tr>'+pending.map(p=>`<tr><td>${p.door}<br>${fmt(p.amount)}</td><td>${p.code}<br>${p.phone}</td><td><button onclick="verify(${p.id})">Verify</button> <button onclick="reject(${p.id})">Reject</button></td></tr>`).join('')+'</table>':'No pending requests.'}
+function verify(id){let p=db.payments.find(x=>x.id===id);if(p){p.status='Verified';save();renderAll()}}
+function reject(id){let p=db.payments.find(x=>x.id===id);if(p){p.status='Rejected';save();renderAll()}}
+function recordManual(){let d=document.getElementById('adminDoor').value,a=Number(document.getElementById('adminAmount').value),n=document.getElementById('adminNote').value;if(!a||a<1){document.getElementById('adminMsg').textContent='Enter a valid amount.';return}db.payments.push({id:Date.now(),door:d,amount:a,code:'MANUAL-'+Date.now(),phone:n||'Manual entry',status:'Verified',date:new Date().toISOString()});save();document.getElementById('adminMsg').textContent='Payment recorded.';document.getElementById('adminAmount').value='';document.getElementById('adminNote').value='';renderAll()}
+function renderAll(){renderTenant();renderLandlord()}
+function exportData(){let rows=[['Door','Amount','Code','Phone','Status','Date'],...db.payments.map(p=>[p.door,p.amount,p.code,p.phone,p.status,p.date])];let csv=rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='elite-residence-rent-records.csv';a.click();URL.revokeObjectURL(a.href)}
+function resetDemo(){if(confirm('Delete all demo payments from this browser?')){db={payments:[]};save();renderAll()}}
+fillSelect('tenantDoor');fillSelect('adminDoor');renderAll();
+</script>
+</body></html>
